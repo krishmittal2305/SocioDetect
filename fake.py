@@ -219,6 +219,10 @@ def main():
 
                         # Model path sourced from config.py — single source of
                         # truth shared with model.py's save location.
+                        if not MODEL_PATH.exists():
+                            st.error(f"Model file not found at {MODEL_PATH}. Please run training script first.")
+                            st.stop()
+                            
                         model = load_model(str(MODEL_PATH))
                         prediction = model.predict(df_user_prediction)
                         prediction_value = prediction.item(0)
@@ -302,13 +306,20 @@ def main():
         new_password = st.text_input("Password",type='password')
 
         if st.button("Signup"):
-            create_usertable()
-            # FIX #6 (cont.) — make_hashes now returns a salted PBKDF2
-            # hash, so each signup produces a unique hash even for
-            # identical passwords.
-            add_userdata(new_user,make_hashes(new_password))
-            st.success("You have successfully created a valid Account")
-            st.info("Go to Login Menu to login")
+            if not new_user.strip() or not new_password.strip():
+                st.error("Username and Password cannot be empty.")
+            else:
+                create_usertable()
+                existing = login_user(new_user, "")
+                if existing:
+                    st.error("Username already exists. Please choose a different one.")
+                else:
+                    # FIX #6 (cont.) — make_hashes now returns a salted PBKDF2
+                    # hash, so each signup produces a unique hash even for
+                    # identical passwords.
+                    add_userdata(new_user,make_hashes(new_password))
+                    st.success("You have successfully created a valid Account")
+                    st.info("Go to Login Menu to login")
 
 
 
